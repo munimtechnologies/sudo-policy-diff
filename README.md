@@ -40,11 +40,24 @@ Outputs: `env.json` (versions, preflight), `summary.json` and `summary.md`, plus
 
 | study | question | cases | status |
 |---|---|---|---|
-| 1 (root folder) | random differential over the shared sudoers subset | random, seed 20261117 | pre-registered; to run under amendment A3 |
+| 1 (root folder) | random differential over the shared sudoers subset | random, seed 20261117 | pre-registered; A3 (as written) and A4 (no set-uid) |
 | [2 `study2-runas/`](study2-runas/PREREG-runas.md) | are negated Runas entries honoured with `-g`? | 26 fixed | pre-registered; A3 (as written) and A2 (cross-check) |
 | [3 `study3-hosts/`](study3-hosts/PREREG-hosts.md) | do host lists and aliases match the same machines? | 23 fixed | pre-registered; A3 (as written) and A2 (cross-check) |
 
 No study has produced a result yet.
+
+### Amendment A4 (2026-12-02, before any result)
+
+[Amendment A4](a4-rootmode1/AMENDMENT-A4.md) lets study 1 run where set-uid
+cannot work, with its generator, seed and classifier unchanged. Decisions for
+every invoker come from `sudo -l -U <user> cmd` run by root (list mode), under
+the policy exactly as generated. For alice's requests under policies where
+every rule has a Runas spec, root plays alice with the two names swapped and
+really runs the probe (run mode), so identity, groups and environment are
+compared too. Authentication cannot be observed this way: both implementations
+skip the password for root. It runs Debian's sudo against sudo-rs 0.2.13,
+0.2.14 (primary, as in Ubuntu 26.10) and 0.2.15, and adds two predictions
+(P8, P9). The runner is [`a4-rootmode1/rootmode1.py`](a4-rootmode1/rootmode1.py).
 
 ### Amendment A3 (2026-11-27, before any result)
 
@@ -56,6 +69,7 @@ archive's own `sudo` and `sudo-rs` packages. The script is
 [`ci/run-in-container.sh`](ci/run-in-container.sh). The workflow is
 [`ci/studies.workflow.yml`](ci/studies.workflow.yml); it is enabled by copying
 it to `.github/workflows/`, and it commits every output to `results/actions/`.
+It is not enabled yet.
 
 A3 also corrects A2: the earlier jobs did not stall because of their image. They
 waited in a shared job queue in which priority research jobs go first, while
@@ -94,8 +108,10 @@ closed reports [#1619](https://github.com/trifectatechfoundation/sudo-rs/issues/
 and [#1672](https://github.com/trifectatechfoundation/sudo-rs/issues/1672) say
 that an incompatibility is not a vulnerability unless it comes with a plausible
 attack scenario. Every case here needs an admin-written policy, so the
-pre-registrations are public before any result, and results will be reported
-to sudo-rs as public compatibility issues (see each PREREG's amendment A1).
+pre-registrations are public before any result. Results will be published
+here, openly. sudo-rs's CONTRIBUTING.md asks that issues be human
+communication, so MV2 does not file AI-written issues there. Anyone may use
+these results in a report of their own.
 
 A source-reading note that ruled out one suspected divergence (symlinked
 multicall binaries) is in [docs/notes](docs/notes/sudo-rs-command-matching-2026-11-17.md).
@@ -107,6 +123,8 @@ Frank Chu's 25 list-mode checks on sudo-rs 0.2.4 (DEV, 2026-11-07); Chris
 Siebenmann's compatibility notes (2026-11-02); and sudo's own fuzzers. See
 PREREG.md section 2. sudo-rs issues #230 (exact host-name matching, closed not
 planned), #1466 (IP addresses) and #1468 (negated hosts in `Defaults@`).
+A pre-upgrade checker built on the same source reading is
+[sudo-rs-check](https://github.com/munimtechnologies/sudo-rs-check).
 
 ## Credits and licence
 
